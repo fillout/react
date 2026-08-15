@@ -2,7 +2,7 @@ import React, { ReactNode, useEffect, useState } from "react";
 import { Loading } from "../components/Loading.js";
 import { Portal } from "../components/Portal.js";
 import { FormParams, useFilloutEmbed } from "../embed.js";
-import { EventProps, useFilloutEvents } from "../events.js";
+import { EventProps, LoadingProps, useFilloutEvents } from "../events.js";
 
 export type SliderDirection = "left" | "right";
 
@@ -14,7 +14,8 @@ type SliderProps = {
   sliderDirection?: SliderDirection;
   isOpen: boolean;
   onClose: () => void;
-} & EventProps;
+} & EventProps &
+  LoadingProps;
 
 // This is exposed as a standalone embed component,
 // but can also be used indirectly with SliderButton
@@ -56,10 +57,12 @@ const SliderContent = ({
   parameters,
   sliderDirection = "right",
   onClose,
+  hideLoading,
 
   onInit,
   onPageChange,
   onSubmit,
+  onReady,
 }: Omit<SliderProps, "isOpen">) => {
   const [loading, setLoading] = useState(true);
   const embed = useFilloutEmbed({
@@ -71,12 +74,17 @@ const SliderContent = ({
 
   useFilloutEvents(embed, { onInit, onPageChange, onSubmit });
 
+  const onIframeLoad = () => {
+    setLoading(false);
+    onReady?.();
+  };
+
   const sliderLeft = sliderDirection === "left";
   const sliderOpen = !loading;
 
   return (
     <>
-      {loading && (
+      {loading && !hideLoading && (
         <div
           style={{
             display: "flex",
@@ -122,7 +130,7 @@ const SliderContent = ({
               height: !loading ? "100%" : 0,
               opacity: !loading ? 1 : 0,
             }}
-            onLoad={() => setLoading(false)}
+            onLoad={onIframeLoad}
           />
         )}
 

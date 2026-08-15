@@ -199,6 +199,39 @@ This can be used in conjunction with the [@fillout/api](https://npmjs.org/packag
 
 > ⚠️ The `onPageChange` may be triggered for any page on your form, including the starting page when the embed first loads. You should always check the page ID instead of making assumptions about where the user is in the form just because the function was triggered.
 
+## Custom loading states
+
+While the form loads, the embeds show a built-in loading spinner. If you are placing an embed inside your own modal or layout, you can replace that with your own loading UI using the `hideLoading` and `onReady` props.
+
+`hideLoading` stops the built-in spinner from rendering, and `onReady` is called once the form has finished loading and is visible.
+
+```js
+import { useState } from "react";
+import { FilloutStandardEmbed } from "@fillout/react";
+
+function App() {
+  const [ready, setReady] = useState(false);
+
+  return (
+    <div>
+      {!ready && <MyOwnSpinner />}
+
+      <FilloutStandardEmbed
+        filloutId="4SVaJQNVdrus"
+        hideLoading
+        onReady={() => setReady(true)}
+      />
+    </div>
+  );
+}
+
+export default App;
+```
+
+Both props are optional and are supported by every embed component.
+
+> ℹ️ `onReady` tracks the embed's own loading state — it fires at the exact moment the built-in spinner would be hidden and the form becomes visible. `onInit` is a separate event sent by the form itself, and gives you the submission UUID. Use `onReady` to decide when to show the form, and `onInit` when you need the submission UUID.
+
 ## Custom domains
 
 If you want to take advantage of features that are only available with forms hosted on your own domain, such as custom JS, you can use the `domain` prop to change the embedded url.

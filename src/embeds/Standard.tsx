@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FormParams, useFilloutEmbed } from "../embed.js";
 import { Loading } from "../components/Loading.js";
 import { useMessageListener } from "../messages.js";
-import { EventProps, useFilloutEvents } from "../events.js";
+import { EventProps, LoadingProps, useFilloutEvents } from "../events.js";
 
 type StandardProps = {
   filloutId: string;
@@ -10,7 +10,8 @@ type StandardProps = {
   inheritParameters?: boolean;
   parameters?: FormParams;
   dynamicResize?: boolean;
-} & EventProps;
+} & EventProps &
+  LoadingProps;
 
 export const Standard = ({
   filloutId,
@@ -18,10 +19,12 @@ export const Standard = ({
   inheritParameters,
   parameters,
   dynamicResize,
+  hideLoading,
 
   onInit,
   onPageChange,
   onSubmit,
+  onReady,
 }: StandardProps) => {
   const [loading, setLoading] = useState(true);
   const embed = useFilloutEmbed({
@@ -33,6 +36,11 @@ export const Standard = ({
   });
 
   useFilloutEvents(embed, { onInit, onPageChange, onSubmit });
+
+  const onIframeLoad = () => {
+    setLoading(false);
+    onReady?.();
+  };
 
   // dynamic resize
   const [height, setHeight] = useState<number>();
@@ -60,7 +68,7 @@ export const Standard = ({
         transition: dynamicResize ? "height 150ms ease" : undefined,
       }}
     >
-      {loading && (
+      {loading && !hideLoading && (
         <div
           style={{
             display: "flex",
@@ -80,7 +88,7 @@ export const Standard = ({
           src={embed.iframeUrl}
           allow="microphone; camera; geolocation"
           title="Embedded Form"
-          onLoad={() => setLoading(false)}
+          onLoad={onIframeLoad}
           style={{
             width: !loading ? "100%" : 0,
             height: !loading ? "100%" : 0,

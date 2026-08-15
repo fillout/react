@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FormParams } from "../embed.js";
 import { Popup } from "./Popup.js";
 import { Button, ButtonProps } from "../components/Button.js";
-import { EventProps } from "../events.js";
+import { EventProps, LoadingProps } from "../events.js";
 
 type PopupButtonProps = {
   filloutId: string;
@@ -12,6 +12,7 @@ type PopupButtonProps = {
   width?: number | string;
   height?: number | string;
 } & EventProps &
+  LoadingProps &
   Omit<ButtonProps, "onClick">;
 
 export const PopupButton = ({
@@ -21,10 +22,12 @@ export const PopupButton = ({
   parameters,
   width,
   height,
+  hideLoading,
 
   onInit,
   onPageChange,
   onSubmit,
+  onReady,
 
   text,
   color,
@@ -53,6 +56,8 @@ export const PopupButton = ({
         onInit={onInit}
         onPageChange={onPageChange}
         onSubmit={onSubmit}
+        onReady={onReady}
+        hideLoading={hideLoading}
         width={width}
         height={height}
       />
