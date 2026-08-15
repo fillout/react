@@ -1,24 +1,27 @@
 import React, { useState } from "react";
 import { FormParams, useFilloutEmbed } from "../embed.js";
 import { Loading } from "../components/Loading.js";
-import { EventProps, useFilloutEvents } from "../events.js";
+import { EventProps, LoadingProps, useFilloutEvents } from "../events.js";
 
 type FullScreenProps = {
   filloutId: string;
   domain?: string;
   inheritParameters?: boolean;
   parameters?: FormParams;
-} & EventProps;
+} & EventProps &
+  LoadingProps;
 
 export const FullScreen = ({
   filloutId,
   domain,
   inheritParameters,
   parameters,
+  hideLoading,
 
   onInit,
   onPageChange,
   onSubmit,
+  onReady,
 }: FullScreenProps) => {
   const [loading, setLoading] = useState(true);
   const embed = useFilloutEmbed({
@@ -30,6 +33,11 @@ export const FullScreen = ({
 
   useFilloutEvents(embed, { onInit, onPageChange, onSubmit });
 
+  const onIframeLoad = () => {
+    setLoading(false);
+    onReady?.();
+  };
+
   return (
     <div
       style={{
@@ -40,7 +48,7 @@ export const FullScreen = ({
         height: "100%",
       }}
     >
-      {loading && (
+      {loading && !hideLoading && (
         <div
           style={{
             display: "flex",
@@ -65,7 +73,7 @@ export const FullScreen = ({
             height: !loading ? "100%" : 0,
             opacity: !loading ? 1 : 0,
           }}
-          onLoad={() => setLoading(false)}
+          onLoad={onIframeLoad}
         />
       )}
     </div>

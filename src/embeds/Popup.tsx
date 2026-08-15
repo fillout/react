@@ -2,7 +2,7 @@ import React, { ReactNode, useEffect, useState } from "react";
 import { Loading } from "../components/Loading.js";
 import { Portal } from "../components/Portal.js";
 import { FormParams, useFilloutEmbed } from "../embed.js";
-import { EventProps, useFilloutEvents } from "../events.js";
+import { EventProps, LoadingProps, useFilloutEvents } from "../events.js";
 
 type PopupProps = {
   filloutId: string;
@@ -13,7 +13,8 @@ type PopupProps = {
   onClose: () => void;
   width?: number | string;
   height?: number | string;
-} & EventProps;
+} & EventProps &
+  LoadingProps;
 
 // This is exposed as a standalone embed component,
 // but can also be used indirectly with PopupButton
@@ -58,10 +59,12 @@ const PopupContent = ({
   inheritParameters,
   parameters,
   onClose,
+  hideLoading,
 
   onInit,
   onPageChange,
   onSubmit,
+  onReady,
 }: Omit<PopupProps, "isOpen" | "width" | "height">) => {
   const [loading, setLoading] = useState(true);
   const embed = useFilloutEmbed({
@@ -72,6 +75,11 @@ const PopupContent = ({
   });
 
   useFilloutEvents(embed, { onInit, onPageChange, onSubmit });
+
+  const onIframeLoad = () => {
+    setLoading(false);
+    onReady?.();
+  };
 
   return (
     <>
@@ -88,11 +96,11 @@ const PopupContent = ({
             width: "100%",
             opacity: !loading ? 1 : 0,
           }}
-          onLoad={() => setLoading(false)}
+          onLoad={onIframeLoad}
         />
       )}
 
-      {loading && (
+      {loading && !hideLoading && (
         <div
           style={{
             position: "fixed",

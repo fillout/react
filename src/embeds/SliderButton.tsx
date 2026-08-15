@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FormParams } from "../embed.js";
 import { Slider, SliderDirection } from "./Slider.js";
 import { Button, ButtonProps } from "../components/Button.js";
-import { EventProps } from "../events.js";
+import { EventProps, LoadingProps } from "../events.js";
 
 type SliderButtonProps = {
   filloutId: string;
@@ -11,6 +11,7 @@ type SliderButtonProps = {
   parameters?: FormParams;
   sliderDirection?: SliderDirection;
 } & EventProps &
+  LoadingProps &
   Omit<ButtonProps, "onClick">;
 
 export const SliderButton = ({
@@ -19,10 +20,12 @@ export const SliderButton = ({
   inheritParameters,
   parameters,
   sliderDirection,
+  hideLoading,
 
   onInit,
   onPageChange,
   onSubmit,
+  onReady,
 
   text,
   color,
@@ -52,6 +55,8 @@ export const SliderButton = ({
         onInit={onInit}
         onPageChange={onPageChange}
         onSubmit={onSubmit}
+        onReady={onReady}
+        hideLoading={hideLoading}
       />
     </>
   );
