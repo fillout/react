@@ -81,7 +81,7 @@ export const useFilloutEmbed = ({
 
   return {
     iframeUrl: iframeUrl.toString(),
-    origin,
+    origin: iframeUrl.origin,
     embedId,
   };
 };
