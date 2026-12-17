@@ -14,19 +14,19 @@ export const useMessageListener = (
       const debug = location.href.includes("FILLOUT_EMBED_DEBUG");
 
       const listener = (event: MessageEvent) => {
-        try {
-          if (
-            event.origin === embed.origin &&
-            event.data.embedId === embed.embedId &&
-            event.data.type === eventName
-          ) {
-            if (debug) {
-              console.log(["fillout embed MESSAGE", eventName, event.data]);
-            }
+        if (
+          event.origin !== embed.origin ||
+          event.data?.embedId !== embed.embedId ||
+          event.data.type !== eventName
+        ) {
+          return;
+        }
 
-            fn(event.data);
-          }
-        } catch (err) {}
+        if (debug) {
+          console.log(["fillout embed MESSAGE", eventName, event.data]);
+        }
+
+        fn(event.data);
       };
 
       if (debug) console.log(["fillout embed MOUNT", eventName]);
